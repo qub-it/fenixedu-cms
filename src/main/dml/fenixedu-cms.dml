@@ -199,9 +199,7 @@ relation SiteViewersGroup {
     }
 }
 
-class CmsSettings {
-  String settingsManagersAccessExpression;
-}
+class CmsSettings {}
 
 relation CmsSettingsHasRoot {
   CmsSettings playsRole cmsSettings;
@@ -640,9 +638,7 @@ relation PreviousActivity{
  * ################################
  */
 
-class Role {
-  String membershipAccessExpression;
-}
+class Role { }
 
 class RoleTemplate {
   LocalizedString name;
