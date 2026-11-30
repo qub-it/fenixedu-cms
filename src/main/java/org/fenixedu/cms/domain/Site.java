@@ -102,6 +102,7 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
         setCreationDate(new DateTime());
 
         setCanViewGroup(Group.anyone());
+        setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         // TODO: Set Default Permissions
         setBennu(Bennu.getInstance());
 
@@ -327,7 +328,8 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
                 deleteMenuFunctionality();
             }
             setFunctionality(new MenuFunctionality(parent, getEmbedded(), getSlug(),
-                    getEmbedded() ? CMSEmbeddedBackend.BACKEND_KEY : CMSBackend.BACKEND_KEY, "anyone", getDescription(),
+                    getEmbedded() ? CMSEmbeddedBackend.BACKEND_KEY : CMSBackend.BACKEND_KEY, "anyone",
+                    getDescription(),
                     getName(), getSlug()));
             getFunctionality().setAccessGroup(SiteViewersGroup.get(this));
         }
