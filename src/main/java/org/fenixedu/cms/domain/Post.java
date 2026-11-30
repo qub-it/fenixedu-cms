@@ -90,6 +90,7 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
         setModificationDate(now);
         setActive(false);
         setCanViewGroup(Group.anyone());
+        setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         setSite(site);
 
         Signal.emit(Post.SIGNAL_CREATED, new DomainObjectEvent<>(this));

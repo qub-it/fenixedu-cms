@@ -80,6 +80,7 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
         }
         setCreatedBy(Authenticate.getUser());
         setCanViewGroup(Group.anyone());
+        setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         setSite(site);
         setPublished(false);
         setName(name);
