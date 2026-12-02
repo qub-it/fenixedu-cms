@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.fenixedu.bennu.core.domain.User;
-import org.apache.commons.lang3.StringUtils;
 import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
 import org.fenixedu.bennu.core.groups.Group;
 import org.fenixedu.bennu.core.security.Authenticate;
@@ -454,10 +453,7 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
         }
 
         public String getVisibilityGroup() {
-            // TODO we can't fetch presentationName for omnisAccessControlExpression
-            return StringUtils.isNotBlank(
-                    getViewAccessExpression()) ? getViewAccessExpression() : getCanViewGroup().toPersistentGroup()
-                    .getPresentationName();
+            return getCanViewGroup().toPersistentGroup().getPresentationName();
         }
 
         public LocalizedString getExcerpt() {
@@ -525,7 +521,7 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
     }
 
     public boolean isAccessible(final User user) {
-        String expression = StringUtils.defaultIfBlank(getViewAccessExpression(), getCanViewGroup().getExpression());
+        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
         return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
     }
 

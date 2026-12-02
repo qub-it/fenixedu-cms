@@ -28,7 +28,6 @@ valueType org.fenixedu.cms.domain.PermissionsArray as PermissionsArray {
 }
 
 class Site{
-  String viewAccessExpression;
   String alternativeSite;
   String style;
   DateTime creationDate;
@@ -48,7 +47,6 @@ public class CMSFolder {
 }
 
 class Page{
-  String viewAccessExpression;
   DateTime creationDate;
   DateTime modificationDate;
   LocalizedString name;
