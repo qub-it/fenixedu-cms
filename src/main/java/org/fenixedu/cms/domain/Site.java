@@ -24,13 +24,13 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import org.apache.commons.lang3.StringUtils;
 import org.fenixedu.bennu.core.domain.Bennu;
 import org.fenixedu.bennu.core.domain.User;
 import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
@@ -127,7 +127,7 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
     }
 
     public boolean canView(User user) {
-        String expression = StringUtils.defaultIfBlank(getViewAccessExpression(), getCanViewGroup().getExpression());
+        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
         return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
     }
 
