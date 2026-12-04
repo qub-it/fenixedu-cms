@@ -25,7 +25,6 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
-import org.apache.commons.lang3.StringUtils;
 import org.fenixedu.bennu.core.domain.User;
 import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
 import org.fenixedu.bennu.core.groups.Group;
@@ -216,7 +215,7 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
     }
 
     public boolean canView(User user) {
-        String expression = StringUtils.defaultIfBlank(getViewAccessExpression(), getCanViewGroup().getExpression());
+        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
         return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
     }
 
