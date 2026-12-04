@@ -81,6 +81,7 @@ class MenuItem{
 }
 
 class Post{
+  String viewAccessExpression;
   LocalizedString name;
   String slug;
   DateTime creationDate;
