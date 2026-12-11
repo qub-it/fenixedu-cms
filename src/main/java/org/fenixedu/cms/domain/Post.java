@@ -521,8 +521,9 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
     }
 
     public boolean isAccessible(final User user) {
+        String username = Optional.ofNullable(user).map(User::getUsername).orElse(null);
         String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
-        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
+        return ServiceProvider.getService(AccessControlService.class).hasAccess(username, expression);
     }
 
     public boolean isModified() {
