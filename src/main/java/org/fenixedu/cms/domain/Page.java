@@ -215,8 +215,9 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
     }
 
     public boolean canView(User user) {
+        String username = Optional.ofNullable(user).map(User::getUsername).orElse(null);
         String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
-        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
+        return ServiceProvider.getService(AccessControlService.class).hasAccess(username, expression);
     }
 
     /**
