@@ -126,6 +126,14 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
         return getViewGroup().toGroup();
     }
 
+    public boolean initializeViewAccessExpression(String expression) {
+        if (getViewAccessExpression() != null || expression == null) {
+            return false;
+        }
+        super.setViewAccessExpression(expression);
+        return true;
+    }
+
     public boolean canView(User user) {
         String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
         return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);

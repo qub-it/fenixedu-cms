@@ -1,3 +1,5 @@
+- Refactor: Migrates CMS fenix groups to omnis expressions [#qubIT-Fenix-7429]
+
 5.1.0-FORK (03-12-2026)
 - Refactor: Deletes unused API endpoints [#qubIT-Fenix-9994]
 - Improvement: Adapt CMS to support Omnis access control expressions [#qubIT-Fenix-7429]

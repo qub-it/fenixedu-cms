@@ -234,6 +234,14 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
         setViewAccessExpression(null);
     }
 
+    public boolean initializeViewAccessExpression(String expression) {
+        if (getViewAccessExpression() != null || expression == null) {
+            return false;
+        }
+        super.setViewAccessExpression(expression);
+        return true;
+    }
+
     @Override
     public void setViewAccessExpression(String expression) {
         super.setViewAccessExpression(expression);
