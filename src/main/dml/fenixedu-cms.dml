@@ -42,8 +42,6 @@ class Site{
   public String themeType;
 }
 
-public class PersistentSiteViewersGroup extends .org.fenixedu.bennu.core.domain.groups.PersistentGroup;
-
 public class CMSFolder {
 }
 
@@ -188,15 +186,6 @@ relation DefaultPage{
   protected CMSTheme playsRole defaultTemplateTheme{
     multiplicity 0..1;
   }
-}
-
-relation SiteViewersGroup {
-    protected Site playsRole site {
-        multiplicity 1..1;
-    }
-    protected PersistentSiteViewersGroup playsRole viewerGroup {
-        multiplicity 1..1;
-    }
 }
 
 class CmsSettings {}
@@ -558,41 +547,6 @@ relation MenuItemUser{
   protected MenuItem playsRole menuItemsCreated{
     multiplicity *;
   }
-}
-
-/**
- * Access Control Lists
- *
- */
-
-relation SiteViewGroup {
-    protected Site playsRole siteViewGroup {
-        multiplicity *;
-    }
-
-    protected .org.fenixedu.bennu.core.domain.groups.PersistentGroup playsRole viewGroup {
-        multiplicity 1..1;
-    }
-}
-
-relation PageViewGroup {
-    protected Page playsRole pageViewGroup {
-        multiplicity *;
-    }
-
-    protected .org.fenixedu.bennu.core.domain.groups.PersistentGroup playsRole viewGroup {
-        multiplicity 1..1;
-    }
-}
-
-relation PostViewGroup {
-    protected Post playsRole postViewGroup {
-        multiplicity *;
-    }
-
-    protected .org.fenixedu.bennu.core.domain.groups.PersistentGroup playsRole viewGroup {
-        multiplicity 1..1;
-    }
 }
 
 /**

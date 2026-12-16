@@ -33,7 +33,6 @@ import java.util.stream.Stream;
 
 import org.fenixedu.bennu.core.domain.Bennu;
 import org.fenixedu.bennu.core.domain.User;
-import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
 import org.fenixedu.bennu.core.groups.Group;
 import org.fenixedu.bennu.core.security.Authenticate;
 import org.fenixedu.bennu.core.signals.DomainObjectEvent;
@@ -101,12 +100,9 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
         setCreatedBy(Authenticate.getUser());
         setCreationDate(new DateTime());
 
-        setCanViewGroup(Group.anyone());
         setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         // TODO: Set Default Permissions
         setBennu(Bennu.getInstance());
-
-        new PersistentSiteViewersGroup(this);
 
         setName(name);
         setSlug(StringNormalizer.slugify(name.getContent()));
@@ -117,42 +113,8 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
         Signal.emit(Site.SIGNAL_CREATED, new DomainObjectEvent<>(this));
     }
 
-    /**
-     * returns the group of people who can view this site.
-     *
-     * @return group the access group for this site
-     */
-    public Group getCanViewGroup() {
-        return getViewGroup().toGroup();
-    }
-
-    public boolean initializeViewAccessExpression(String expression) {
-        if (getViewAccessExpression() != null || expression == null) {
-            return false;
-        }
-        super.setViewAccessExpression(expression);
-        return true;
-    }
-
     public boolean canView(User user) {
-        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
-        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
-    }
-
-    /**
-     * sets the access group for this site
-     *
-     * @param group the group of people who can view this site
-     */
-    @Atomic
-    public void setCanViewGroup(final Group group) {
-        setViewGroup(group.toPersistentGroup());
-    }
-
-    @Override
-    protected void setViewGroup(PersistentGroup viewGroup) {
-        super.setViewGroup(viewGroup);
-        setViewAccessExpression(null);
+        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), getViewAccessExpression());
     }
 
     /**
@@ -338,7 +300,6 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
             setFunctionality(new MenuFunctionality(parent, getEmbedded(), getSlug(),
                     getEmbedded() ? CMSEmbeddedBackend.BACKEND_KEY : CMSBackend.BACKEND_KEY, "anyone", getDescription(),
                     getName(), getSlug()));
-            getFunctionality().setAccessGroup(SiteViewersGroup.get(this));
         }
     }
 
@@ -360,7 +321,6 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
             Site clone = new Site(name, description);
             cloneCache.setClone(Site.this, clone);
             clone.setViewAccessExpression(getViewAccessExpression());
-            clone.setCanViewGroup(getCanViewGroup());
             // TODO: Set Default Permissions
             clone.setThemeType(getThemeType());
             clone.setTheme(getTheme());
@@ -411,8 +371,6 @@ public class Site extends Site_Base implements Wrappable, Sluggable, Cloneable {
             mf.delete();
         }
 
-        getViewerGroup().delete();
-        setViewGroup(null);
         setTheme(null);
         setCreatedBy(null);
         setBennu(null);

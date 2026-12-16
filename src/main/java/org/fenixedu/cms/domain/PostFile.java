@@ -66,7 +66,6 @@ public class PostFile extends PostFile_Base implements Comparable<PostFile>, Wra
     @Override
     public void setIsEmbedded(boolean isEmbedded) {
         if (isEmbedded) {
-            getFiles().setAccessGroup(getPost().getCanViewGroup());
             getFiles().setAccessControlExpression(getPost().getViewAccessExpression());
         }
         super.setIsEmbedded(isEmbedded);

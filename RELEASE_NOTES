@@ -1,3 +1,4 @@
+- Refactor: Removes legacy CMS view groups and unused site import and export code [#qubIT-Fenix-7429]
 - Refactor: Migrates CMS fenix groups to omnis expressions [#qubIT-Fenix-7429]
 
 5.1.0-FORK (03-12-2026)

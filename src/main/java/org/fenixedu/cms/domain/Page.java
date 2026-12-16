@@ -26,8 +26,6 @@ import java.util.Optional;
 import java.util.Set;
 
 import org.fenixedu.bennu.core.domain.User;
-import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
-import org.fenixedu.bennu.core.groups.Group;
 import org.fenixedu.bennu.core.security.Authenticate;
 import org.fenixedu.bennu.core.signals.DomainObjectEvent;
 import org.fenixedu.bennu.core.signals.Signal;
@@ -78,7 +76,6 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
             throw CmsDomainException.forbiden();
         }
         setCreatedBy(Authenticate.getUser());
-        setCanViewGroup(Group.anyone());
         setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         setSite(site);
         setPublished(false);
@@ -172,7 +169,6 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
         setTemplate(null);
         setSite(null);
         setCreatedBy(null);
-        setViewGroup(null);
         deleteDomainObject();
     }
 
@@ -205,43 +201,8 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
         return CoreConfiguration.getConfiguration().applicationUrl() + "/" + getSite().getBaseUrl() + "/" + getSlug();
     }
 
-    /**
-     * returns the group of people who can view this site.
-     *
-     * @return group the access group for this site
-     */
-    public Group getCanViewGroup() {
-        return getViewGroup().toGroup();
-    }
-
-    public boolean initializeViewAccessExpression(String expression) {
-        if (getViewAccessExpression() != null || expression == null) {
-            return false;
-        }
-        super.setViewAccessExpression(expression);
-        return true;
-    }
-
     public boolean canView(User user) {
-        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
-        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
-    }
-
-    /**
-     * sets the access group for this site
-     *
-     * @param group
-     *            the group of people who can view this site
-     */
-    @Atomic
-    public void setCanViewGroup(Group group) {
-        setViewGroup(group.toPersistentGroup());
-    }
-
-    @Override
-    protected void setViewGroup(PersistentGroup viewGroup) {
-        super.setViewGroup(viewGroup);
-        setViewAccessExpression(null);
+        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), getViewAccessExpression());
     }
 
     public static Page create(Site site, Menu menu, MenuItem parent, LocalizedString name, boolean published, String template,
@@ -370,7 +331,6 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
             clone.setModificationDate(getModificationDate());
             clone.setCreationDate(getCreationDate());
             clone.setTemplateType(getTemplateType());
-            clone.setViewGroup(getViewGroup());
             components.stream().map(c -> c.clone(cloneCache)).forEach(clone::addComponents);
             return clone;
         });

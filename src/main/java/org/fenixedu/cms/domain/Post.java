@@ -32,8 +32,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.fenixedu.bennu.core.domain.User;
-import org.fenixedu.bennu.core.domain.groups.PersistentGroup;
-import org.fenixedu.bennu.core.groups.Group;
 import org.fenixedu.bennu.core.security.Authenticate;
 import org.fenixedu.bennu.core.signals.DomainObjectEvent;
 import org.fenixedu.bennu.core.signals.Signal;
@@ -88,7 +86,6 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
         setCreationDate(now);
         setModificationDate(now);
         setActive(false);
-        setCanViewGroup(Group.anyone());
         setViewAccessExpression("code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
         setSite(site);
 
@@ -156,7 +153,6 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
 
         setCreatedBy(null);
         setSite(null);
-        setViewGroup(null);
         deleteFiles();
         setLatestRevision(null);
 
@@ -196,50 +192,6 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
 
     public boolean isVisible() {
         return getActive() && (!hasPublicationPeriod() || isInPublicationPeriod());
-    }
-
-    /**
-     * returns the group of people who can view this site.
-     *
-     * @return group the access group for this site
-     */
-    public Group getCanViewGroup() {
-        return getViewGroup().toGroup();
-    }
-
-    /**
-     * sets the access group for this site
-     *
-     * @param group the group of people who can view this site
-     */
-    @Atomic
-    public void setCanViewGroup(Group group) {
-        super.setViewGroup(group.toPersistentGroup());
-        super.setViewAccessExpression(null);
-        getEmbeddedFilesSorted().forEach(postFile -> postFile.getFiles().setAccessGroup(group));
-
-        //if the new group is more restricted then the attachment group is updated
-        List<PostFile> attachmentFilesSorted = getAttachmentFilesSorted().toList();
-        if (!attachmentFilesSorted.isEmpty()) {
-            Set<User> groupMembers = group.getMembers().collect(Collectors.toSet());
-            attachmentFilesSorted.stream().map(PostFile::getFiles)
-                    .filter(file -> !file.getAccessGroup().getMembers().allMatch(groupMembers::contains))
-                    .forEach(file -> file.setAccessGroup(group));
-        }
-    }
-
-    @Override
-    protected void setViewGroup(PersistentGroup viewGroup) {
-        super.setViewGroup(viewGroup);
-        setViewAccessExpression(null);
-    }
-
-    public boolean initializeViewAccessExpression(String expression) {
-        if (getViewAccessExpression() != null || expression == null) {
-            return false;
-        }
-        super.setViewAccessExpression(expression);
-        return true;
     }
 
     @Override
@@ -306,12 +258,10 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
             clone.setLocation(getLocation() != null ? fromJson(getLocation().json()) : null);
             clone.setMetadata(getMetadata() != null ? getMetadata().clone() : null);
             clone.setViewAccessExpression(getViewAccessExpression());
-            clone.setCanViewGroup(getCanViewGroup());
             clone.setPublicationBegin(getPublicationBegin());
             clone.setPublicationEnd(getPublicationEnd());
             clone.setCreatedBy(getCreatedBy());
             clone.setCreationDate(getCreationDate());
-            clone.setViewGroup(getViewGroup());
             categories.stream().map(category -> category.clone(cloneCache)).forEach(clone::addCategories);
             files.stream().map(file -> file.clone(cloneCache)).forEach(clone::addFiles);
             return clone;
@@ -461,7 +411,7 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
         }
 
         public String getVisibilityGroup() {
-            return getCanViewGroup().toPersistentGroup().getPresentationName();
+            return getViewAccessExpression();
         }
 
         public LocalizedString getExcerpt() {
@@ -529,8 +479,7 @@ public class Post extends Post_Base implements Wrappable, Sluggable, Cloneable {
     }
 
     public boolean isAccessible(final User user) {
-        String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
-        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), expression);
+        return ServiceProvider.getService(AccessControlService.class).hasAccess(user.getUsername(), getViewAccessExpression());
     }
 
     public boolean isModified() {
