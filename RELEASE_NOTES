@@ -1,5 +1,6 @@
 5.1.0-FORK (03-12-2026)
 - Refactor: Deletes unused API endpoints [#qubIT-Fenix-9994]
+- Improvement: Adapt CMS to support Omnis access control expressions [#qubIT-Fenix-7429]
 
 5.0.0-FORK (20-10-2026)
 - Refactor: When setting post access group, only materialize its members if needed [#ISCTE-FENIXEDU-1366]
