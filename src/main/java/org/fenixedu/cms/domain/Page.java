@@ -214,6 +214,14 @@ public class Page extends Page_Base implements Sluggable, Cloneable {
         return getViewGroup().toGroup();
     }
 
+    public boolean initializeViewAccessExpression(String expression) {
+        if (getViewAccessExpression() != null || expression == null) {
+            return false;
+        }
+        super.setViewAccessExpression(expression);
+        return true;
+    }
+
     public boolean canView(User user) {
         String username = Optional.ofNullable(user).map(User::getUsername).orElse(null);
         String expression = Optional.ofNullable(getViewAccessExpression()).orElse(getCanViewGroup().getExpression());
