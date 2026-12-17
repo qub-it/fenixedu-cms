@@ -18,31 +18,38 @@
  */
 package org.fenixedu.cms.domain;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipInputStream;
+
+import org.fenixedu.bennu.core.domain.Bennu;
+import org.fenixedu.bennu.core.groups.Group;
+import org.fenixedu.bennu.io.domain.GroupBasedFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.io.ByteStreams;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import org.fenixedu.bennu.core.domain.Bennu;
-import org.fenixedu.bennu.core.groups.Group;
-import org.fenixedu.bennu.io.domain.GroupBasedFile;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
 import pt.ist.fenixframework.Atomic;
 import pt.ist.fenixframework.Atomic.TxMode;
-
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.nio.file.Paths;
-import java.util.*;
-import java.util.Map.Entry;
-import java.util.regex.Pattern;
-import java.util.stream.Stream;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
-import java.util.zip.ZipInputStream;
 
 public class CMSThemeLoader {
 
@@ -146,8 +153,11 @@ public class CMSThemeLoader {
         if (themeDef.has("thumbnail")) {
             CMSThemeFile thumbnail = theme.fileForPath(themeDef.get("thumbnail").getAsString());
 
-            theme.setPreviewImage(new GroupBasedFile(thumbnail.getFileName(), thumbnail.getFullPath(), thumbnail.getContent(),
-                    Group.anyone()));
+            final GroupBasedFile previewImage =
+                    new GroupBasedFile(thumbnail.getFileName(), thumbnail.getFullPath(), thumbnail.getContent(), Group.anyone());
+            previewImage.setAccessControlExpression(
+                    "code[com.qubit.terra.foundation.services.fenixFramework.domain.accessControl.EveryoneGroup]");
+            theme.setPreviewImage(previewImage);
             theme.setPreviewImagePath(themeDef.get("thumbnail").getAsString());
         }
 
