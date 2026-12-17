@@ -48,6 +48,7 @@ public class CMSFolder {
 }
 
 class Page{
+  String viewAccessExpression;
   DateTime creationDate;
   DateTime modificationDate;
   LocalizedString name;
